@@ -1,0 +1,322 @@
+{% doc %}
+  @prompt
+    generate 
+    home icon
+    cart icon
+    favorite icon
+    account icon
+    mobile version only
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-mobile-nav-{{ ai_gen_id }} {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: {{ block.settings.background_color }};
+    border-top: {{ block.settings.border_thickness }}px solid {{ block.settings.border_color }};
+    padding: {{ block.settings.padding }}px 0;
+    z-index: 1000;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+  }
+
+  .ai-mobile-nav-container-{{ ai_gen_id }} {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  .ai-mobile-nav-item-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-decoration: none;
+    color: {{ block.settings.icon_color }};
+    transition: color 0.3s ease;
+    flex: 1;
+    padding: 0 8px;
+  }
+
+  .ai-mobile-nav-item-{{ ai_gen_id }}:hover {
+    color: {{ block.settings.icon_hover_color }};
+  }
+
+  .ai-mobile-nav-icon-{{ ai_gen_id }} {
+    width: {{ block.settings.icon_size }}px;
+    height: {{ block.settings.icon_size }}px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-mobile-nav-icon-{{ ai_gen_id }} svg {
+    width: 100%;
+    height: 100%;
+    stroke: currentColor;
+    fill: none;
+  }
+
+  .ai-mobile-nav-label-{{ ai_gen_id }} {
+    font-size: {{ block.settings.label_size }}px;
+    font-weight: {{ block.settings.label_weight }};
+    text-align: center;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-mobile-nav-{{ ai_gen_id }} {
+      display: block;
+    }
+  }
+{% endstyle %}
+
+<mobile-nav-{{ ai_gen_id }} class="ai-mobile-nav-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-mobile-nav-container-{{ ai_gen_id }}">
+    <a href="{{ block.settings.home_link }}" class="ai-mobile-nav-item-{{ ai_gen_id }}">
+      <div class="ai-mobile-nav-icon-{{ ai_gen_id }}">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+      </div>
+      {% if block.settings.show_labels %}
+        <span class="ai-mobile-nav-label-{{ ai_gen_id }}">{{ block.settings.home_label }}</span>
+      {% endif %}
+    </a>
+
+    <a href="{{ block.settings.cart_link }}" class="ai-mobile-nav-item-{{ ai_gen_id }}">
+      <div class="ai-mobile-nav-icon-{{ ai_gen_id }}">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="21" r="1"></circle>
+          <circle cx="20" cy="21" r="1"></circle>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
+      </div>
+      {% if block.settings.show_labels %}
+        <span class="ai-mobile-nav-label-{{ ai_gen_id }}">{{ block.settings.cart_label }}</span>
+      {% endif %}
+    </a>
+
+    <a href="{{ block.settings.favorite_link }}" class="ai-mobile-nav-item-{{ ai_gen_id }}">
+      <div class="ai-mobile-nav-icon-{{ ai_gen_id }}">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>
+      </div>
+      {% if block.settings.show_labels %}
+        <span class="ai-mobile-nav-label-{{ ai_gen_id }}">{{ block.settings.favorite_label }}</span>
+      {% endif %}
+    </a>
+
+    <a href="{{ block.settings.account_link }}" class="ai-mobile-nav-item-{{ ai_gen_id }}">
+      <div class="ai-mobile-nav-icon-{{ ai_gen_id }}">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+      </div>
+      {% if block.settings.show_labels %}
+        <span class="ai-mobile-nav-label-{{ ai_gen_id }}">{{ block.settings.account_label }}</span>
+      {% endif %}
+    </a>
+  </div>
+</mobile-nav-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class MobileNav{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+        this.adjustBodyPadding();
+        window.addEventListener('resize', () => this.adjustBodyPadding());
+      }
+
+      adjustBodyPadding() {
+        if (window.innerWidth <= 749) {
+          const navHeight = this.offsetHeight;
+          document.body.style.paddingBottom = navHeight + 'px';
+        } else {
+          document.body.style.paddingBottom = '';
+        }
+      }
+
+      disconnectedCallback() {
+        document.body.style.paddingBottom = '';
+      }
+    }
+
+    customElements.define('mobile-nav-{{ ai_gen_id }}', MobileNav{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Mobile navigation",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Navigation links"
+    },
+    {
+      "type": "url",
+      "id": "home_link",
+      "label": "Home link"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "home_label",
+      "label": "Home label",
+      "default": "Home"
+    },
+    {
+      "type": "url",
+      "id": "cart_link",
+      "label": "Cart link"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "cart_label",
+      "label": "Cart label",
+      "default": "Cart"
+    },
+    {
+      "type": "url",
+      "id": "favorite_link",
+      "label": "Favorite link"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "favorite_label",
+      "label": "Favorite label",
+      "default": "Favorites"
+    },
+    {
+      "type": "url",
+      "id": "account_link",
+      "label": "Account link"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "account_label",
+      "label": "Account label",
+      "default": "Account"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_labels",
+      "label": "Show labels",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "min": 20,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Icon size",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "label_size",
+      "min": 10,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "label": "Label size",
+      "default": 12
+    },
+    {
+      "type": "select",
+      "id": "label_weight",
+      "label": "Label weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Normal"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semi-bold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "400"
+    },
+    {
+      "type": "range",
+      "id": "padding",
+      "min": 8,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon",
+      "default": "#121212"
+    },
+    {
+      "type": "color",
+      "id": "icon_hover_color",
+      "label": "Icon hover",
+      "default": "#588157"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border",
+      "default": "#e0e0e0"
+    },
+    {
+      "type": "range",
+      "id": "border_thickness",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "label": "Border thickness",
+      "default": 1
+    }
+  ],
+  "presets": [
+    {
+      "name": "Mobile navigation"
+    }
+  ]
+}
+{% endschema %}

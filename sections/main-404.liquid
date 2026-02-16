@@ -1,0 +1,111 @@
+{% comment %}
+  Mocha & Mozza - Custom 404 Page
+  Version: with working video background and fallback image (Dawn compatible)
+{% endcomment %}
+
+<style>
+  .template-404 {
+    text-align: center;
+    padding: 100px 20px;
+    color: #fff;
+    font-family: "Poppins", sans-serif;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .template-404 video,
+  .template-404 .fallback-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    opacity: 0.45;
+  }
+
+  .template-404::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 1;
+  }
+
+  .template-404 * {
+    position: relative;
+    z-index: 2;
+  }
+
+  .template-404 .title {
+    font-size: 3rem;
+    font-weight: 700;
+    color: #ffe9d6;
+    margin-top: 1rem;
+  }
+
+  .template-404 p {
+    font-size: 1.2rem;
+    color: #f1f1f1;
+    margin: 1rem auto 2.5rem;
+    max-width: 640px;
+    line-height: 1.6;
+  }
+
+  .template-404 .button-group {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .template-404 .button {
+    background-color: #b85c38;
+    color: #fff;
+    padding: 14px 36px;
+    border-radius: 40px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+    display: inline-block;
+  }
+
+  .template-404 .button:hover {
+    background-color: #8c4226;
+    transform: scale(1.05);
+  }
+
+  @media screen and (min-width: 750px) {
+    .template-404 .title {
+      font-size: 3.4rem;
+    }
+  }
+</style>
+
+<section class="template-404 page-width page-margin center">
+  <video autoplay muted loop playsinline preload="auto" poster="https://cdn.shopify.com/s/files/1/0000/0000/0000/files/mocha-mozza-fallback.jpg?v=1">
+    <!-- ✅ Your uploaded Shopify video link -->
+    <source src="https://cdn.shopify.com/videos/c/o/v/75649e4b319649499e93fade4ecf8d4e.webm">
+    <img 
+      class="fallback-image"
+      src="https://cdn.shopify.com/s/files/1/0000/0000/0000/files/mocha-mozza-fallback.jpg?v=1"
+      alt="Mocha & Mozza restaurant background"
+      width="1920"
+      height="1080"
+    >
+  </video>
+
+  <h1 class="title">Oops! This page missed the oven!</h1>
+  <p>
+    The page you’re looking for might have slipped off the menu.  
+    But don’t worry — our coffee’s hot, our pizza’s fresh, and our pasta’s waiting for you!
+  </p>
+
+  <div class="button-group">
+    <a href="{{ routes.root_url }}" class="button">Home</a>
+    <a href="{{ routes.all_products_collection_url }}" class="button">Our Menu</a>
+    <a href="/pages/contact" class="button">Contact Us</a>
+  </div>
+</section>

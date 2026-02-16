@@ -1,0 +1,547 @@
+{% doc %}
+  @prompt
+    Stacked Scroll with Overlapping Slides
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-stacked-scroll-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    padding: {{ block.settings.section_padding }}px 0;
+  }
+
+  .ai-stacked-scroll-container-{{ ai_gen_id }} {
+    position: relative;
+    max-width: {{ block.settings.max_width }}px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .ai-stacked-scroll-track-{{ ai_gen_id }} {
+    position: relative;
+    min-height: {{ block.settings.scroll_height }}vh;
+  }
+
+  .ai-stacked-scroll-slide-{{ ai_gen_id }} {
+    position: sticky;
+    top: {{ block.settings.sticky_top }}px;
+    width: 100%;
+    margin-bottom: {{ block.settings.slide_spacing }}px;
+    border-radius: {{ block.settings.border_radius }}px;
+    overflow: hidden;
+    box-shadow: 0 {{ block.settings.shadow_offset }}px {{ block.settings.shadow_blur }}px rgba(0, 0, 0, {{ block.settings.shadow_opacity }});
+  }
+
+  .ai-stacked-scroll-slide-{{ ai_gen_id }}:last-child {
+    margin-bottom: 0;
+  }
+
+  .ai-stacked-scroll-image-wrapper-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    height: {{ block.settings.slide_height }}px;
+    overflow: hidden;
+  }
+
+  .ai-stacked-scroll-image-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-stacked-scroll-placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    background-color: #f4f4f4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .ai-stacked-scroll-placeholder-{{ ai_gen_id }} svg {
+    width: 100%;
+    height: 100%;
+    max-width: 300px;
+    max-height: 300px;
+  }
+
+  .ai-stacked-scroll-empty-state-{{ ai_gen_id }} {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 20px;
+    font-size: 14px;
+    color: #666;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .ai-stacked-scroll-content-{{ ai_gen_id }} {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: {{ block.settings.content_padding }}px;
+    background: {{ block.settings.overlay_color }};
+    color: {{ block.settings.text_color }};
+  }
+
+  .ai-stacked-scroll-title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.title_size }}px;
+    font-weight: 700;
+    margin: 0 0 8px;
+    line-height: 1.2;
+  }
+
+  .ai-stacked-scroll-description-{{ ai_gen_id }} {
+    font-size: {{ block.settings.description_size }}px;
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-stacked-scroll-slide-{{ ai_gen_id }} {
+      top: {{ block.settings.sticky_top_mobile }}px;
+    }
+
+    .ai-stacked-scroll-image-wrapper-{{ ai_gen_id }} {
+      height: {{ block.settings.slide_height_mobile }}px;
+    }
+
+    .ai-stacked-scroll-title-{{ ai_gen_id }} {
+      font-size: {{ block.settings.title_size | times: 0.8 }}px;
+    }
+
+    .ai-stacked-scroll-description-{{ ai_gen_id }} {
+      font-size: {{ block.settings.description_size | times: 0.9 }}px;
+    }
+  }
+{% endstyle %}
+
+<stacked-scroll-{{ ai_gen_id }}
+  class="ai-stacked-scroll-{{ ai_gen_id }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="ai-stacked-scroll-container-{{ ai_gen_id }}">
+    <div class="ai-stacked-scroll-track-{{ ai_gen_id }}">
+      {% for i in (1..5) %}
+        {% liquid
+          assign slide_enabled_key = 'slide_' | append: i | append: '_enabled'
+          assign slide_image_key = 'slide_' | append: i | append: '_image'
+          assign slide_title_key = 'slide_' | append: i | append: '_title'
+          assign slide_description_key = 'slide_' | append: i | append: '_description'
+
+          assign slide_enabled = block.settings[slide_enabled_key]
+          assign slide_image = block.settings[slide_image_key]
+          assign slide_title = block.settings[slide_title_key]
+          assign slide_description = block.settings[slide_description_key]
+        %}
+
+        {% if slide_enabled %}
+          <div
+            class="ai-stacked-scroll-slide-{{ ai_gen_id }}"
+            data-slide-index="{{ i }}"
+          >
+            <div class="ai-stacked-scroll-image-wrapper-{{ ai_gen_id }}">
+              {% if slide_image %}
+                <img
+                  src="{{ slide_image | image_url: width: 1600 }}"
+                  alt="{{ slide_image.alt | escape }}"
+                  loading="lazy"
+                  width="{{ slide_image.width }}"
+                  height="{{ slide_image.height }}"
+                  class="ai-stacked-scroll-image-{{ ai_gen_id }}"
+                >
+              {% else %}
+                <div class="ai-stacked-scroll-placeholder-{{ ai_gen_id }}">
+                  {{ 'image' | placeholder_svg_tag }}
+                  <div class="ai-stacked-scroll-empty-state-{{ ai_gen_id }}">
+                    Add an image for slide {{ i }}
+                  </div>
+                </div>
+              {% endif %}
+
+              {% if slide_title != blank or slide_description != blank %}
+                <div class="ai-stacked-scroll-content-{{ ai_gen_id }}">
+                  {% if slide_title != blank %}
+                    <h3 class="ai-stacked-scroll-title-{{ ai_gen_id }}">{{ slide_title }}</h3>
+                  {% endif %}
+                  {% if slide_description != blank %}
+                    <p class="ai-stacked-scroll-description-{{ ai_gen_id }}">{{ slide_description }}</p>
+                  {% endif %}
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</stacked-scroll-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class StackedScroll{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.slides = [];
+        this.currentIndex = 0;
+      }
+
+      connectedCallback() {
+        this.slides = Array.from(this.querySelectorAll('.ai-stacked-scroll-slide-{{ ai_gen_id }}'));
+        this.setupScrollEffect();
+      }
+
+      setupScrollEffect() {
+        if (this.slides.length === 0) return;
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                const index = this.slides.indexOf(entry.target);
+                this.currentIndex = index;
+              }
+            });
+          },
+          {
+            threshold: 0.5,
+            rootMargin: '-20% 0px -20% 0px'
+          }
+        );
+
+        this.slides.forEach((slide) => {
+          observer.observe(slide);
+        });
+      }
+    }
+
+    customElements.define('stacked-scroll-{{ ai_gen_id }}', StackedScroll{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Stacked scroll slides",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "min": 600,
+      "max": 1400,
+      "step": 100,
+      "unit": "px",
+      "label": "Maximum width",
+      "default": 1000
+    },
+    {
+      "type": "range",
+      "id": "section_padding",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "unit": "px",
+      "label": "Section padding",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "scroll_height",
+      "min": 100,
+      "max": 300,
+      "step": 10,
+      "unit": "vh",
+      "label": "Scroll height",
+      "default": 200
+    },
+    {
+      "type": "range",
+      "id": "slide_height",
+      "min": 300,
+      "max": 800,
+      "step": 50,
+      "unit": "px",
+      "label": "Slide height",
+      "default": 500
+    },
+    {
+      "type": "range",
+      "id": "slide_height_mobile",
+      "min": 200,
+      "max": 600,
+      "step": 50,
+      "unit": "px",
+      "label": "Slide height (mobile)",
+      "default": 400
+    },
+    {
+      "type": "range",
+      "id": "sticky_top",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "label": "Sticky position from top",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "sticky_top_mobile",
+      "min": 0,
+      "max": 150,
+      "step": 10,
+      "unit": "px",
+      "label": "Sticky position (mobile)",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "slide_spacing",
+      "min": 10,
+      "max": 100,
+      "step": 10,
+      "unit": "px",
+      "label": "Spacing between slides",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Border radius",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "shadow_offset",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Shadow offset",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "shadow_blur",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Shadow blur",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "shadow_opacity",
+      "min": 0,
+      "max": 1,
+      "step": 0.1,
+      "label": "Shadow opacity",
+      "default": 0.2
+    },
+    {
+      "type": "header",
+      "content": "Content overlay"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Overlay background",
+      "default": "rgba(0, 0, 0, 0.6)"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "content_padding",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Content padding",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "min": 16,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Title size",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "description_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Description size",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Slide 1"
+    },
+    {
+      "type": "checkbox",
+      "id": "slide_1_enabled",
+      "label": "Enable slide 1",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "slide_1_image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "slide_1_title",
+      "label": "Title",
+      "default": "First Slide"
+    },
+    {
+      "type": "textarea",
+      "id": "slide_1_description",
+      "label": "Description",
+      "default": "Discover our amazing collection"
+    },
+    {
+      "type": "header",
+      "content": "Slide 2"
+    },
+    {
+      "type": "checkbox",
+      "id": "slide_2_enabled",
+      "label": "Enable slide 2",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "slide_2_image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "slide_2_title",
+      "label": "Title",
+      "default": "Second Slide"
+    },
+    {
+      "type": "textarea",
+      "id": "slide_2_description",
+      "label": "Description",
+      "default": "Explore unique designs"
+    },
+    {
+      "type": "header",
+      "content": "Slide 3"
+    },
+    {
+      "type": "checkbox",
+      "id": "slide_3_enabled",
+      "label": "Enable slide 3",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "slide_3_image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "slide_3_title",
+      "label": "Title",
+      "default": "Third Slide"
+    },
+    {
+      "type": "textarea",
+      "id": "slide_3_description",
+      "label": "Description",
+      "default": "Experience quality craftsmanship"
+    },
+    {
+      "type": "header",
+      "content": "Slide 4"
+    },
+    {
+      "type": "checkbox",
+      "id": "slide_4_enabled",
+      "label": "Enable slide 4",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "slide_4_image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "slide_4_title",
+      "label": "Title",
+      "default": "Fourth Slide"
+    },
+    {
+      "type": "textarea",
+      "id": "slide_4_description",
+      "label": "Description",
+      "default": "Join our community"
+    },
+    {
+      "type": "header",
+      "content": "Slide 5"
+    },
+    {
+      "type": "checkbox",
+      "id": "slide_5_enabled",
+      "label": "Enable slide 5",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "slide_5_image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "slide_5_title",
+      "label": "Title",
+      "default": "Fifth Slide"
+    },
+    {
+      "type": "textarea",
+      "id": "slide_5_description",
+      "label": "Description",
+      "default": "Start your journey today"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stacked scroll slides"
+    }
+  ]
+}
+{% endschema %}
